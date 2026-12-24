@@ -145,6 +145,9 @@
     var zamknij = function () { if (menu) menu.classList.remove('on'); if (szukaj) szukaj.classList.remove('on'); qq('.mn-main-sub.on').forEach(function (x) { x.classList.remove('on'); }); };
     if (menu) new MutationObserver(function () {
       var o = menu.classList.contains('on') && telefonowy();
+      /* menu mieści się na ekranie także wtedy, gdy nad nagłówkiem jest pasek */
+      var mh = o ? Math.max(240, window.innerHeight - menu.getBoundingClientRect().top) + 'px' : '';
+      if (menu.style.maxHeight !== mh) menu.style.maxHeight = mh;
       if (o && !cien) { cien = el('div', 'dk-cien'); d.body.appendChild(cien); }
       if (!o && cien) { cien.remove(); cien = null; }
     }).observe(menu, { attributes: true, attributeFilter: ['class'] });
