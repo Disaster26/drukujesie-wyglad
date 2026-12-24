@@ -76,6 +76,6 @@
   on('form .btn', 'click', function (e) { e.preventDefault(); sprawdz(this.closest('form')); });
   on('.login-form .switch-btn', 'click', function () { var r = q('.reset-form'); if (r) { this.closest('form').style.display = 'none'; r.style.display = 'block'; } });
   on('.reset-form .switch-btn', 'click', function () { this.closest('form').style.display = 'none'; q('.login-form').style.display = 'block'; });
-  on('.address-set, .order-head-btns div.btn, #orderFormBtn, .uploads-area .btn, .dk-ramka > .btn, .fc-68qqb98yi .btn, .order-code-btn', 'click', function (e) { e.preventDefault(); info('To jest podgląd', 'Ten przycisk działa w sklepie bez zmian. Tutaj pokazujemy tylko jego wygląd.'); });
+  on('.address-set, .addr-i-btns .btn, .fc-0rn93zegg .btn, .filter-btn, .refresh-btn, .uploads-area, .order-head-btns div.btn, #orderFormBtn, .uploads-area .btn, .dk-ramka > .btn, .fc-68qqb98yi .btn, .order-code-btn', 'click', function (e) { e.preventDefault(); info('To jest podgląd', 'Ten przycisk działa w sklepie bez zmian. Tutaj pokazujemy tylko jego wygląd.'); });
   if (d.body.dataset.kom) info('Podgląd', d.body.dataset.kom);
 })();

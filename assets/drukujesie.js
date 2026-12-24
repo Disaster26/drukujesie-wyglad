@@ -25,14 +25,20 @@
     var sek = q('.fc-tb0jd7xqc', k), h1 = q('.h1', k), gal = q('.gallery-list', k), opis = q('.product-descr', k);
     if (!sek || !h1) return;
     k.classList.add('dk-karta');
-    var gora = el('div', 'dk-gora'), tekst = el('div', 'dk-naglowek');
-    if (gal && q('.gal-ph', gal)) { gora.appendChild(gal); } else gora.classList.add('dk-bez');
-    tekst.appendChild(h1);
-    var lead = opis && q('.dk-lead', opis);
-    if (lead) tekst.appendChild(lead);
-    tekst.appendChild(el('ul', 'dk-atuty', '<li>Darmowa dostawa w całej Polsce</li><li>Sprawdzamy każdy plik przed drukiem</li><li>GLS, InPost Kurier i Paczkomat</li>'));
-    gora.appendChild(tekst);
-    k.insertBefore(gora, sek);
+    var gora = q('.dk-gora', k), nat = !!gora;
+    if (nat) {
+      /* układ z edytora: skrypt tylko sprawdza, czy produkt ma zdjęcia */
+      if (!q('.gal-ph', gora)) gora.classList.add('dk-bez');
+    } else {
+      gora = el('div', 'dk-gora'); var tekst = el('div', 'dk-naglowek');
+      if (gal && q('.gal-ph', gal)) { gora.appendChild(gal); } else gora.classList.add('dk-bez');
+      tekst.appendChild(h1);
+      var lead = opis && q('.dk-lead', opis);
+      if (lead) tekst.appendChild(lead);
+      tekst.appendChild(el('ul', 'dk-atuty', '<li>Darmowa dostawa w całej Polsce</li><li>Sprawdzamy każdy plik przed drukiem</li><li>GLS, InPost Kurier i Paczkomat</li>'));
+      gora.appendChild(tekst);
+      k.insertBefore(gora, sek);
+    }
     var ilu = opis ? opis.textContent.trim().length : 0;
     var dol = el('div', 'dk-dolk'), wst = q('.fc-utnsizimq', k);
     /* dłuższy wstęp z panelu schodzi pod kalkulator, żeby cena była od razu widoczna */
@@ -60,9 +66,16 @@
   }
   function opisy() {
     qq('.sticky-btn-link').forEach(function (a) { a.setAttribute('aria-label', 'Zadzwoń do drukarni'); var i = q('img', a); if (i) { i.width = 24; i.height = 24; } });
-    qq('.product-params .field input.txt-inp, .product-prices input.txt-inp').forEach(function (i) {
+    qq('.product-params .field input.txt-inp, .product-prices input.txt-inp, .dk-karta .amount-box input').forEach(function (i) {
       if (i.getAttribute('aria-label')) return;
       var f = i.closest('.field'), l = f && q('.label', f); i.setAttribute('aria-label', l ? l.textContent.replace(/\s+/g, ' ').trim() : 'Własny nakład, sztuk');
+    });
+  }
+  function pola() {
+    qq('#theme input[type=text], #theme input[type=email], #theme input[type=password], #theme textarea').forEach(function (i) {
+      if (i.getAttribute('aria-label') || i.closest('label') || (i.id && q('label[for="' + i.id + '"]'))) return;
+      var f = i.closest('.fld, .field'), l = f && q('label, .label', f), t = l ? l.textContent : i.placeholder || { email: 'Adres e-mail' }[i.name];
+      if (t) i.setAttribute('aria-label', t.replace(/[\s*:]+/g, ' ').trim());
     });
   }
   function uloz() {
@@ -89,7 +102,7 @@
       q('.menu .menu-items').appendChild(el('div', 'dk-mtel', telefon + '<a href="mailto:kontakt@drukujesie.pl">kontakt@drukujesie.pl</a>'));
     }
     qq('.head-icon').forEach(function (i) { i.setAttribute('role', 'button'); i.setAttribute('tabindex', '0'); });
-    qq('.quest-head').forEach(function (i) { i.setAttribute('role', 'button'); i.setAttribute('tabindex', '0'); });
+    qq('.quest-head').forEach(function (i) { if (q('a, button', i)) return; i.setAttribute('role', 'button'); i.setAttribute('tabindex', '0'); });
     var szukaj = q('.search-txt'); if (szukaj) szukaj.setAttribute('aria-label', 'Szukaj produktu');
     /* karta produktu */
     k = q('main .fc-tazox0f2w'); if (k) ulozKarte(k);
@@ -101,7 +114,17 @@
     if (ar && ha) ulozStrone(ar, ha, q('main .fc-t1yz7b1bs .path'), linki('Co możemy wydrukować', OFERTA));
     /* logowanie i rejestracja */
     k = q('.login-form-box, .register-form-box');
-    if (k && !q('main')) { d.body.classList.add('dk-konto-tlo'); k.closest('.container').classList.add('dk-wejscie'); }
+    if (k && !q('main')) { d.body.classList.add('dk-konto-tlo'); k.closest('.container').classList.add('dk-wejscie');
+      /* jeden H1: ukryte kroki logowania dostają H2 */
+      qq('h1', k.closest('.container')).slice(1).forEach(function (h) { var n = el('h2', h.className, h.innerHTML); h.parentNode.replaceChild(n, h); }); }
+    /* rok w stopce zmienia się sam */
+    qq('#theme > footer .text, #theme > footer .dk-dol, #theme > footer span').forEach(function (x) {
+      if (!x.children.length && /©\s*\d{4}/.test(x.textContent)) x.textContent = x.textContent.replace(/©\s*\d{4}/, '© ' + Math.max(2026, new Date().getFullYear()));
+    });
+    /* konto po zalogowaniu: tło i zaznaczona zakładka */
+    k = q('.fc-vg30e1lb6');
+    if (k) { d.body.classList.add('dk-panel-tlo'); qq('a', k).forEach(function (a) { if (a.getAttribute('href') === tu.replace(/\/$/, '')) a.classList.add('on'); }); }
+    if (q('.fc-wzbuqb6ze')) { d.body.classList.add('dk-zak-tlo'); k = q('.checkout-head'); if (k) { k.setAttribute('role', 'heading'); k.setAttribute('aria-level', '1'); } }
     k = q('.cart'); if (k) { d.body.classList.add('dk-zak-tlo'); q('.cart > #order-form') && q('.cart > #order-form').classList.add('dk-zak'); }
     if (k && !q('.cart h1')) k.insertBefore(el('h1', 'h1 dk-wrap dk-kosz-h', 'Koszyk'), k.firstChild);
   }
@@ -166,5 +189,5 @@
     var f = function () { k.classList.toggle('dk-niedost', getComputedStyle(n).display !== 'none'); };
     new MutationObserver(f).observe(q('.product-prices'), { attributes: true, childList: true, subtree: true }); f();
   }
-  uloz(); opisy(); dzialaj(); dostepnosc();
+  uloz(); opisy(); pola(); dzialaj(); dostepnosc();
 })();
